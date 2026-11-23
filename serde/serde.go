@@ -1,0 +1,56 @@
+package serde
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type Serde[T any] interface {
+	Serialize(topic string, v T) ([]byte, error)
+	Deserialize(topic string, data []byte) (T, error)
+}
+
+type funcSerde[T any] struct {
+	ser func(string, T) ([]byte, error)
+	de  func(string, []byte) (T, error)
+}
+
+func (f funcSerde[T]) Serialize(topic string, v T) ([]byte, error)      { return f.ser(topic, v) }
+func (f funcSerde[T]) Deserialize(topic string, data []byte) (T, error) { return f.de(topic, data) }
+
+func New[T any](ser func(string, T) ([]byte, error), de func(string, []byte) (T, error)) Serde[T] {
+	return funcSerde[T]{ser: ser, de: de}
+}
+
+func String() Serde[string] {
+	return New(
+		func(_, s string) ([]byte, error) { return []byte(s), nil },
+		func(_ string, b []byte) (string, error) { return string(b), nil },
+	)
+}
+
+func Bytes() Serde[[]byte] {
+	return New(
+		func(s string, b []byte) ([]byte, error) { return b, nil },
+		func(s string, b []byte) ([]byte, error) { return b, nil },
+	)
+}
+
+func JSON[T any]() Serde[T] {
+	return New(
+		func(_ string, t T) ([]byte, error) {
+			b, err := json.Marshal(&t)
+			if err != nil {
+				return []byte{}, fmt.Errorf("serde: json marshal: %w", err)
+			}
+			return b, nil
+		},
+		func(_ string, b []byte) (T, error) {
+			var t T
+			if err := json.Unmarshal(b, &t); err != nil {
+				return t, fmt.Errorf("serde: json unmarshal: %w", err)
+			}
+			return t, nil
+		},
+	)
+}
