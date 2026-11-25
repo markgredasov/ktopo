@@ -2,7 +2,6 @@ package kafkafranz
 
 import (
 	"context"
-	"log"
 	"sync"
 
 	"github.com/markgredasov/ktopo/internal/kafka"
@@ -19,7 +18,6 @@ type producer struct {
 // Produce буферизирует сообщение, результат приходит асинхронно и сообщается при
 // следующем Flush
 func (p *producer) Produce(ctx context.Context, rec kafka.ProducerRecord) error {
-	log.Println("producer created message")
 	r := toFranzRecord(rec)
 
 	p.client.Produce(ctx, r, func(r *kgo.Record, err error) {

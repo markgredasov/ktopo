@@ -13,6 +13,12 @@ type Meta struct {
 	Timestamp time.Time
 }
 
+// KV - пара "ключ-значение".
+type KV[K, V any] struct {
+	Key   K
+	Value V
+}
+
 type envelope struct {
 	key, value any
 	headers    []kafka.Header

@@ -91,7 +91,7 @@ func (e *engine) process(ctx context.Context, rec kafka.Record) error {
 func (e *engine) dispatch(ctx context.Context, n *node, en envelope) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			err = &OperatorError{Operator: n.name, Meta: en.meta, Err: fmt.Errorf("panic: %w", r)}
+			err = &OperatorError{Operator: n.name, Meta: en.meta, Err: fmt.Errorf("panic: %v", r)}
 		}
 	}()
 

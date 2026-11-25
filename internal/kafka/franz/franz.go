@@ -3,7 +3,6 @@ package kafkafranz
 import (
 	"fmt"
 	"log"
-	"os"
 	"slices"
 	"time"
 
@@ -31,7 +30,6 @@ func NewClients(cfg kafka.Config, groupID string, startOffset kafka.StartOffset)
 			kgo.ConsumerGroup(groupID),
 			kgo.DisableAutoCommit(),
 			kgo.ConsumeResetOffset(reset),
-			kgo.WithLogger(kgo.BasicLogger(os.Stderr, kgo.LogLevelDebug, nil)),
 		)...,
 	)
 	if err != nil {
@@ -42,7 +40,6 @@ func NewClients(cfg kafka.Config, groupID string, startOffset kafka.StartOffset)
 		append(
 			slices.Clone(commonOpts),
 			kgo.ProducerLinger(5*time.Millisecond),
-			kgo.WithLogger(kgo.BasicLogger(os.Stderr, kgo.LogLevelDebug, nil)),
 		)...,
 	)
 	if err != nil {
