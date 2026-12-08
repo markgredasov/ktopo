@@ -1,3 +1,11 @@
+---
+name: Feature Request
+about: Suggest a new feature
+title: "[Feature]: "
+labels: enhancement
+assignees: ''
+---
+
 # Summary
 
 <!-- Briefly describe what needs to be implemented or changed. -->

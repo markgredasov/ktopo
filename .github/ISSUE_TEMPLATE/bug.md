@@ -1,3 +1,11 @@
+---
+name: Bug Report
+about: Report a bug or unexpected behavior
+title: "[Bug]: "
+labels: bug
+assignees: ''
+---
+
 # Bug Description
 
 <!-- Describe the unexpected behavior. -->
