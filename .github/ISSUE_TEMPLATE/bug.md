@@ -1,43 +1,42 @@
 ---
-name: Bug Report
-about: Report a bug or unexpected behavior
-title: "[Bug]: "
+name: Сообщение об ошибке
+about: Сообщить об ошибке или неожиданном поведении
+title: "[Ошибка]: "
 labels: bug
 assignees: ''
 ---
 
-# Bug Description
+# Описание ошибки
 
-<!-- Describe the unexpected behavior. -->
+<!-- Опишите неожиданное поведение программы. -->
 
-## Expected Behavior
+## Ожидаемое поведение
 
-<!-- Describe what should happen. -->
+<!-- Опишите, как программа должна работать. -->
 
-## Actual Behavior
+## Фактическое поведение
 
-<!-- Describe what actually happens. -->
+<!-- Опишите, как программа работает в действительности. -->
 
-## Steps to Reproduce
+## Шаги для воспроизведения
 
 1.
 2.
 3.
 
-## Related Requirements
+## Связанные требования
 
-<!-- Reference affected requirements, if applicable. -->
+<!-- Укажите затронутые требования, если применимо. -->
 
 - F_XXX_N
 - N_XXX_N
 
-## Environment
+## Окружение
 
-- Go version:
-- OS:
-- Kafka version:
+- Версия Go:
+- Операционная система:
+- Версия Kafka:
 
-## Additional Context
+## Дополнительная информация
 
-<!-- Logs, stack traces, code examples, etc. -->
-
+<!-- Приложите журналы, трассировки стека, примеры кода и другие сведения. -->

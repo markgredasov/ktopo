@@ -1,52 +1,52 @@
-## Summary
+## Краткое описание
 
-<!-- Briefly describe the changes introduced by this PR. -->
+<!-- Кратко опишите изменения, внесённые в рамках этого PR. -->
 
-## Related Issues
+## Связанные задачи
 
 Closes #
 
-## Changes
+## Внесённые изменения
 
-<!-- List the main implementation changes. -->
+<!-- Перечислите основные изменения в реализации. -->
 
-- 
-- 
-- 
+-
+-
+-
 
-## Requirements Covered
+## Затронутые требования
 
-<!-- Reference the requirements implemented or affected by this PR. -->
+<!-- Укажите требования, которые реализованы или затронуты данным PR. -->
 
 - [ ] F_XXX_N
 - [ ] N_XXX_N
 
-## Testing
+## Тестирование
 
-<!-- Describe how the changes were tested. -->
+<!-- Опишите, каким образом проверялись изменения. -->
 
-- [ ] Unit tests added or updated.
-- [ ] Integration tests added or updated (if applicable).
-- [ ] `go test -race ./...` passes.
-- [ ] `go vet ./...` passes.
-- [ ] Code formatting is correct.
+- [ ] Модульные тесты добавлены или обновлены.
+- [ ] Интеграционные тесты добавлены или обновлены (если применимо).
+- [ ] `go test -race ./...` выполняется успешно.
+- [ ] `go vet ./...` выполняется успешно.
+- [ ] Форматирование кода соответствует принятым стандартам.
 
-**Test results / Notes:**
+**Результаты тестирования / Примечания:**
 
-<!-- Include test commands, results, or relevant details. -->
+<!-- Укажите команды тестирования, результаты их выполнения и другие важные сведения. -->
 
-## Documentation
+## Документация
 
-- [ ] Documentation updated (if applicable).
-- [ ] Examples updated (if applicable).
-- [ ] Public API has appropriate GoDoc comments.
+- [ ] Документация обновлена (если применимо).
+- [ ] Примеры использования обновлены (если применимо).
+- [ ] Публичный API снабжён соответствующими комментариями GoDoc.
 
-## Breaking Changes
+## Несовместимые изменения
 
-<!-- Describe any breaking changes or write "None". -->
+<!-- Опишите несовместимые изменения или укажите «Отсутствуют». -->
 
-None.
+Отсутствуют.
 
-## Additional Notes
+## Дополнительные замечания
 
-<!-- Add implementation details, known limitations, or anything reviewers should pay attention to. -->
+<!-- Укажите детали реализации, известные ограничения или аспекты, на которые следует обратить внимание при проверке PR. -->

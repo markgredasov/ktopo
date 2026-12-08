@@ -1,60 +1,58 @@
 ---
-name: Feature Request
-about: Suggest a new feature
-title: "[Feature]: "
+name: Предложение новой функциональности
+about: Предложить новую функциональность или улучшение
+title: "[Функциональность]: "
 labels: enhancement
 assignees: ''
 ---
 
-# Summary
+# Краткое описание
 
-<!-- Briefly describe what needs to be implemented or changed. -->
+<!-- Кратко опишите, что необходимо реализовать или изменить. -->
 
-## Motivation
+## Обоснование
 
-<!-- Explain why this task is needed and what problem it solves. -->
+<!-- Объясните, зачем нужна эта задача и какую проблему она решает. -->
 
-## Related Requirements
+## Связанные требования
 
-<!-- Reference functional and/or non-functional requirements from the thesis specification. -->
+<!-- Укажите функциональные и/или нефункциональные требования из спецификации дипломной работы. -->
 
-- [ ] F_XXX_N — Requirement description
-- [ ] N_XXX_N — Requirement description
+- [ ] F_XXX_N — Описание требования
+- [ ] N_XXX_N — Описание требования
 
-## Scope
+## Объём работ
 
-<!-- Describe what is included in this task. -->
+<!-- Опишите, что входит в рамки данной задачи. -->
 
-- 
-- 
-- 
+-
+-
+-
 
-## Acceptance Criteria
+## Критерии приёмки
 
-<!-- Describe measurable conditions that must be satisfied to consider this issue complete. -->
+<!-- Укажите измеримые условия, которые должны быть выполнены для завершения задачи. -->
 
-## Acceptance Criteria
+- [ ] Реализация соответствует требованиям и объёму работ, описанным в задаче.
+- [ ] Реализация соответствует архитектуре проекта, соглашениям по написанию кода и принципам проектирования API.
+- [ ] Добавлены или обновлены соответствующие модульные и/или интеграционные тесты.
+- [ ] Все тесты проходят (`go test -race ./...`).
+- [ ] Статический анализ завершается без ошибок (`go vet ./...`).
+- [ ] Не внесены непреднамеренные несовместимые изменения или регрессии.
+- [ ] Публичные API снабжены соответствующими комментариями GoDoc.
+- [ ] При необходимости обновлена документация проекта и примеры использования.
 
-- [ ] The implementation satisfies the requirements and scope described in this issue.
-- [ ] The implementation follows the project's architecture, coding conventions, and API design principles.
-- [ ] Relevant unit and/or integration tests are added or updated.
-- [ ] All tests pass (`go test -race ./...`).
-- [ ] Static analysis passes (`go vet ./...`).
-- [ ] No unintended breaking changes or regressions are introduced.
-- [ ] Public APIs are documented with appropriate GoDoc comments.
-- [ ] Relevant project documentation and examples are updated, if necessary.
+## Технические замечания
 
-## Technical Notes
+<!-- Опишите детали реализации, ограничения, предлагаемые интерфейсы или архитектурные аспекты. -->
 
-<!-- Describe implementation details, constraints, proposed interfaces, or architectural considerations. -->
+## Зависимости
 
-## Dependencies
-
-<!-- List related issues or external dependencies, if any. -->
+<!-- Укажите связанные задачи или внешние зависимости, если они есть. -->
 
 - Depends on: #
 - Related to: #
 
-## Additional Context
+## Дополнительная информация
 
-<!-- Add diagrams, examples, references, or other useful information. -->
+<!-- Добавьте диаграммы, примеры, ссылки и другие полезные материалы. -->
