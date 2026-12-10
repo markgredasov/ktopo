@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 )
 
 // engine исполняет граф топологии: читает сообщения, прогоняет через вершины,

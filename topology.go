@@ -7,7 +7,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 )
 
 type emitFunc func(ctx context.Context, e envelope) error

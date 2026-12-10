@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 )
 
 // Config - полная конфигурация приложения

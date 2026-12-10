@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 	"github.com/markgredasov/ktopo/serde"
 )
 

@@ -1,7 +1,7 @@
 package kafkafranz
 
 import (
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 

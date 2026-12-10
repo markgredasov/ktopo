@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
