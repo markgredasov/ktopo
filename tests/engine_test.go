@@ -236,7 +236,7 @@ func TestPipeline_PanicInOperatorIsRecovered(t *testing.T) {
 	}
 }
 
-func TestPipeline_ProduceErrorIsLoggedAndOffsetStillCommitted(t *testing.T) {
+func TestPipeline_ProduceErrorStopsRunWithoutCommit(t *testing.T) {
 	topo := ktopo.NewTopology()
 	ktopo.From(topo, serde.String(), serde.String(), "in").
 		To("out", serde.String(), serde.String())
@@ -245,15 +245,35 @@ func TestPipeline_ProduceErrorIsLoggedAndOffsetStillCommitted(t *testing.T) {
 	c := &fakeConsumer{batches: [][]kafka.Record{{rec("in", 0, 0, "k", "a")}}}
 	p := &fakeProducer{produceErr: boom}
 
-	logs, err := runApp(t, topo, c, p)
-	if err != nil {
-		t.Fatalf("Run: %v", err)
+	_, err := runApp(t, topo, c, p)
+
+	if !errors.Is(err, boom) {
+		t.Fatalf("err = %v, want it to wrap %v", err, boom)
 	}
-	if !strings.Contains(logs, "broker down") {
-		t.Errorf("error not logged:\n%s", logs)
+	if len(c.commits) != 0 {
+		t.Errorf("commits = %v, want none", c.commits)
 	}
-	if got := c.committed()[kafka.TopicPartition{Topic: "in", Partition: 0}]; got != 1 {
-		t.Errorf("committed offset = %d, want 1", got)
+	if !c.closed || !p.closed {
+		t.Errorf("clients not closed: consumer=%v producer=%v", c.closed, p.closed)
+	}
+}
+
+func TestRun_FlushErrorIsNotFollowedByCommitOnShutdown(t *testing.T) {
+	topo := ktopo.NewTopology()
+	ktopo.From(topo, serde.String(), serde.String(), "in").
+		To("out", serde.String(), serde.String())
+
+	boom := errors.New("delivery failed")
+	c := &fakeConsumer{batches: [][]kafka.Record{{rec("in", 0, 0, "k", "a")}}}
+	p := &fakeProducer{flushErrOnce: boom}
+
+	_, err := runApp(t, topo, c, p)
+
+	if !errors.Is(err, boom) {
+		t.Fatalf("err = %v, want it to wrap %v", err, boom)
+	}
+	if len(c.commits) != 0 {
+		t.Errorf("commits = %v, want none", c.commits)
 	}
 }
 

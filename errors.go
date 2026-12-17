@@ -1,6 +1,12 @@
 package ktopo
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
+
+// errProduce помечает ошибки записи в Kafka
+var errProduce = errors.New("ktopo: produce failed")
 
 // OperatorError - ошибка обработки сообщения с данными об операторе,
 // метаинформации (топик, партиция, смещение, время)

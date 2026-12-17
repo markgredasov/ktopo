@@ -76,9 +76,10 @@ func (c *fakeConsumer) committed() map[kafka.TopicPartition]int64 {
 }
 
 type fakeProducer struct {
-	produceErr error
-	flushErr   error
-	log        *eventLog
+	produceErr   error
+	flushErr     error
+	flushErrOnce error
+	log          *eventLog
 
 	produced []kafka.ProducerRecord
 	flushes  int
@@ -96,6 +97,11 @@ func (p *fakeProducer) Produce(_ context.Context, rec kafka.ProducerRecord) erro
 func (p *fakeProducer) Flush(context.Context) error {
 	p.log.add("flush")
 	p.flushes++
+	if p.flushErrOnce != nil {
+		err := p.flushErrOnce
+		p.flushErrOnce = nil
+		return err
+	}
 	return p.flushErr
 }
 
