@@ -88,7 +88,7 @@ func (s *Stream[K, V]) To(topic string, ks serde.Serde[K], vs serde.Serde[V], op
 				Timestamp: e.meta.Timestamp,
 				Key:       kb,
 				Value:     vb,
-				Headers:   slices.Clone(cfg.headers),
+				Headers:   slices.Concat(e.headers, cfg.headers),
 			}, nil
 		},
 	}

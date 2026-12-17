@@ -46,11 +46,10 @@ func NewTopology() *Topology {
 
 // Validate проверяет топологию на корректность построения
 func (t *Topology) Validate() error {
-	if len(t.sources) == 0 {
-		return fmt.Errorf("ktopo: topology has no sources")
-	}
-
 	errs := slices.Clone(t.errs)
+	if len(t.sources) == 0 && len(errs) == 0 {
+		errs = append(errs, fmt.Errorf("ktopo: topology has no sources"))
+	}
 	return errors.Join(errs...)
 }
 
