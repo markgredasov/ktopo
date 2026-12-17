@@ -150,7 +150,7 @@ func TestFrom_DecodeErrorSkipsRecord(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		first    kafka.Record // сообщение, на котором падает декодер
+		first    kafka.Record
 		wantText string
 	}{
 		{"key", rec("in", 2, 7, "bad", "v"), "decode key"},
@@ -165,12 +165,10 @@ func TestFrom_DecodeErrorSkipsRecord(t *testing.T) {
 
 			p, c, logs := runRecords(t, topo, tt.first, rec("in", 2, 8, "k", "ok"))
 
-			// Битое сообщение пропущено, следующее обработано.
 			if got, want := values(p.produced), []string{"ok"}; !slices.Equal(got, want) {
 				t.Errorf("produced = %v, want %v", got, want)
 			}
 
-			// В лог попадают вершина, причина и координаты сообщения.
 			for _, s := range []string{
 				tt.wantText, "boom", "operator=source-1",
 				"topic=in", "partition=2", "offset=7",
@@ -180,7 +178,6 @@ func TestFrom_DecodeErrorSkipsRecord(t *testing.T) {
 				}
 			}
 
-			// Смещение двигается дальше битого сообщения.
 			if got := c.committed()[kafka.TopicPartition{Topic: "in", Partition: 2}]; got != 9 {
 				t.Errorf("committed offset = %d, want 9", got)
 			}
