@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/markgredasov/ktopo"
+
 	"github.com/markgredasov/ktopo/kafka"
 )
 
@@ -22,7 +23,7 @@ func (l *eventLog) add(e string) {
 	}
 }
 
-// fakeConsumer отдает заранее заданные пачки сообщений. Когда пачки кончились,
+// fakeConsumer отдает заранее заданные пачки сообщений. Когда пачки заканчиваются,
 // отменяет контекст - так engine штатно завершает работу.
 type fakeConsumer struct {
 	batches      [][]kafka.Record

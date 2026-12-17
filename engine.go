@@ -33,7 +33,7 @@ func newEngine(t *Topology, s *settings, c kafka.Consumer, p kafka.Producer) *en
 
 func (e *engine) run(ctx context.Context) error {
 	err := e.loop(ctx)
-	return errors.Join(err, e.shutdown())
+	return errors.Join(err, e.shutdown(ctx))
 }
 
 func (e *engine) loop(ctx context.Context) error {
@@ -165,8 +165,8 @@ func (e *engine) checkpoint(ctx context.Context) error {
 	return nil
 }
 
-func (e *engine) shutdown() error {
-	ctx, cancel := context.WithTimeout(context.Background(), e.set.cfg.ShutdownTimeout)
+func (e *engine) shutdown(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, e.set.cfg.ShutdownTimeout)
 	defer cancel()
 
 	return errors.Join(e.checkpoint(ctx), e.consumer.Close(), e.producer.Close())

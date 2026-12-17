@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/markgredasov/ktopo"
+
 	"github.com/markgredasov/ktopo/kafka"
 	"github.com/markgredasov/ktopo/serde"
 )
@@ -30,9 +31,9 @@ func TestPipeline_FilterMapFlatMapTo(t *testing.T) {
 		To("out", serde.String(), serde.String())
 
 	c := &fakeConsumer{batches: [][]kafka.Record{{
-		rec("in", 0, 0, "k", "a"),
-		rec("in", 0, 1, "k", "skip"),
-		rec("in", 0, 2, "k", "b"),
+		rec("in", 0, 0, "key", "a"),
+		rec("in", 0, 1, "key", "skip"),
+		rec("in", 0, 2, "key", "b"),
 	}}}
 	p := &fakeProducer{}
 

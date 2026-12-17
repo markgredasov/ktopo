@@ -10,6 +10,7 @@ import (
 	"syscall"
 
 	"github.com/markgredasov/ktopo"
+
 	"github.com/markgredasov/ktopo/serde"
 )
 
@@ -47,10 +48,12 @@ func main() {
 
 	app, err := ktopo.New(t, ktopo.WithAppID("inout"), ktopo.WithBrokers("localhost:9092"))
 	if err != nil {
-		log.Fatal(err)
+		log.Println(err)
+		return
 	}
 
 	if err := app.Run(ctx); err != nil {
-		log.Fatal(err)
+		log.Println(err)
+		return
 	}
 }
