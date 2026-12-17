@@ -4,8 +4,9 @@ import (
 	"context"
 	"sync"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
 	"github.com/twmb/franz-go/pkg/kgo"
+
+	"github.com/markgredasov/ktopo/kafka"
 )
 
 type producer struct {

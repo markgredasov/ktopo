@@ -3,7 +3,7 @@ package ktopo
 import (
 	"time"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 )
 
 type Meta struct {

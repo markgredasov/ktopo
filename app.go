@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	kafkafranz "github.com/markgredasov/ktopo/internal/kafka/franz"
+	kafkafranz "github.com/markgredasov/ktopo/kafka/franz"
 )
 
 // App - приложение, готовое к запуску. Содержит топологию и настройки

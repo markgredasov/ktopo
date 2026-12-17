@@ -5,7 +5,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 )
 
 type settings struct {

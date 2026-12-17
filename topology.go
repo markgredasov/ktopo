@@ -7,7 +7,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
+	"github.com/markgredasov/ktopo/kafka"
 )
 
 type emitFunc func(ctx context.Context, e envelope) error
@@ -34,10 +34,9 @@ type sinkSpec struct {
 
 // Topology - декларативное описание конвейера обработки
 type Topology struct {
-	seq        int
-	sources    map[string]*sourceSpec
-	sourceList []*sourceSpec
-	errs       []error
+	seq     int
+	sources map[string]*sourceSpec
+	errs    []error
 }
 
 // NewTopology создает пустую топологию

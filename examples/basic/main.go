@@ -10,6 +10,7 @@ import (
 	"syscall"
 
 	"github.com/markgredasov/ktopo"
+
 	"github.com/markgredasov/ktopo/serde"
 )
 
@@ -39,18 +40,20 @@ func main() {
 	defer stop()
 
 	t := ktopo.NewTopology()
-	ktopo.From(t, serde.String(), serde.String(), "orders").
+	ktopo.From(t, serde.String(), serde.String(), "in").
 		Map(mapFunc).
 		Filter(filterFunc).
 		FlatMap(flatMapFunc).
-		To("big-orders", serde.String(), serde.String())
+		To("out", serde.String(), serde.String())
 
-	app, err := ktopo.New(t, ktopo.WithAppID("orders-app"), ktopo.WithBrokers("localhost:9092"))
+	app, err := ktopo.New(t, ktopo.WithAppID("inout"), ktopo.WithBrokers("localhost:9092"))
 	if err != nil {
-		log.Fatal(err)
+		log.Println(err)
+		return
 	}
 
 	if err := app.Run(ctx); err != nil {
-		log.Fatal(err)
+		log.Println(err)
+		return
 	}
 }

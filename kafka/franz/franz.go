@@ -6,18 +6,16 @@ import (
 	"slices"
 	"time"
 
-	"github.com/markgredasov/ktopo/internal/kafka"
 	"github.com/twmb/franz-go/pkg/kgo"
+
+	"github.com/markgredasov/ktopo/kafka"
 )
 
 var ErrNotImplemented = fmt.Errorf("not implemented yet")
 
 // NewClients создает и возвращает потребителя и производителя сообщений в Kafka
 func NewClients(cfg kafka.Config, groupID string, startOffset kafka.StartOffset) (kafka.Consumer, kafka.Producer, error) {
-	commonOpts, err := commonOpts(cfg)
-	if err != nil {
-		return nil, nil, err
-	}
+	commonOpts := commonOpts(cfg)
 
 	reset := kgo.NewOffset().AtStart()
 	if startOffset == kafka.Latest {
