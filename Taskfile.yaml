@@ -24,7 +24,12 @@ tasks:
   tests:run:
     desc: "Запустить все тесты"
     cmds:
-      - go test -v ./...
+      - go test -v -coverprofile=coverage.out ./... -coverpkg=.
+  
+  tests:coverage:
+    desc: "Запустить все тесты с подсчетом покрытия"
+    cmds:
+      - go tool cover -func=coverage.out
     
   lint:install:
     desc: "Установить golangci-lint"
