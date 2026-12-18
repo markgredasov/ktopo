@@ -62,6 +62,26 @@ func (s *Stream[K, V]) FlatMap[K2, V2 any](f func(K, V) []KV[K2, V2]) *Stream[K2
 	return &Stream[K2, V2]{t: s.t, n: n}
 }
 
+// MapKey поэлементно преобразует ключи сообщений
+func (s *Stream[K, V]) MapKey[K2 any](f func(K, V) K2) *Stream[K2, V] {
+	n := s.t.addNode("mapKey", func(ctx context.Context, e envelope, emit emitFunc) error {
+		k, v := unwrap[K, V](e)
+		e.key = f(k, v)
+		return emit(ctx, e)
+	}, s.n)
+	return &Stream[K2, V]{t: s.t, n: n}
+}
+
+// MapValue поэлементно преобразует значение (тело) сообщения
+func (s *Stream[K, V]) MapValue[V2 any](f func(K, V) V2) *Stream[K, V2] {
+	n := s.t.addNode("mapValue", func(ctx context.Context, e envelope, emit emitFunc) error {
+		k, v := unwrap[K, V](e)
+		e.value = f(k, v)
+		return emit(ctx, e)
+	}, s.n)
+	return &Stream[K, V2]{t: s.t, n: n}
+}
+
 // Branch делит поток на несколько зависимых потоков на основании предикатов.
 // Каждое сообщение отправляется в первый поток, предикат которого оно удовлетворяет.
 func (s *Stream[K, V]) Branch(preds ...func(K, V) bool) []Stream[K, V] {

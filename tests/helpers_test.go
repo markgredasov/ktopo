@@ -128,6 +128,15 @@ func values(recs []kafka.ProducerRecord) []string {
 	return out
 }
 
+// keys возвращает ключи записанных сообщений строками.
+func keys(recs []kafka.ProducerRecord) []string {
+	out := make([]string, 0, len(recs))
+	for _, r := range recs {
+		out = append(out, string(r.Key))
+	}
+	return out
+}
+
 // runApp собирает приложение с фейковыми клиентами и запускает его до
 // исчерпания сообщений. Возвращает текст логов и ошибку Run.
 func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer) (string, error) {

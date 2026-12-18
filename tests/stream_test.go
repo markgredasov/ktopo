@@ -21,6 +21,70 @@ func producedByTopic(p *fakeProducer) map[string][]string {
 	return out
 }
 
+func TestMapKey_MappingOnlyKeys(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+
+	ktopo.From(topo, str, str, "in").
+		MapKey(func(k, _ string) string { return k + "out" }).
+		To("out", str, str)
+
+	c := &fakeConsumer{batches: [][]kafka.Record{{
+		rec("in", 0, 0, "key1", "a"),
+		rec("in", 0, 1, "key2", "ab"),
+		rec("in", 0, 2, "key3", "abc"),
+	}}}
+	p := &fakeProducer{}
+
+	if _, err := runApp(t, topo, c, p); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+
+	gotKeys := keys(p.produced)
+	wantKeys := []string{"key1out", "key2out", "key3out"}
+	if !slices.Equal(gotKeys, wantKeys) {
+		t.Errorf("produced = %v, want %v", gotKeys, wantKeys)
+	}
+
+	gotValues := values(p.produced)
+	wantValues := []string{"a", "ab", "abc"}
+	if !slices.Equal(gotValues, wantValues) {
+		t.Errorf("produced = %v, want %v", gotValues, wantValues)
+	}
+}
+
+func TestMapValue_MappingOnlyValues(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+
+	ktopo.From(topo, str, str, "in").
+		MapValue(func(_, v string) string { return v + "out" }).
+		To("out", str, str)
+
+	c := &fakeConsumer{batches: [][]kafka.Record{{
+		rec("in", 0, 0, "key1", "val1"),
+		rec("in", 0, 1, "key2", "val2"),
+		rec("in", 0, 2, "key3", "val3"),
+	}}}
+	p := &fakeProducer{}
+
+	if _, err := runApp(t, topo, c, p); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+
+	gotKeys := keys(p.produced)
+	wantKeys := []string{"key1", "key2", "key3"}
+	if !slices.Equal(gotKeys, wantKeys) {
+		t.Errorf("produced = %v, want %v", gotKeys, wantKeys)
+	}
+
+	gotValues := values(p.produced)
+	wantValues := []string{"val1out", "val2out", "val3out"}
+	if !slices.Equal(gotValues, wantValues) {
+		t.Errorf("produced = %v, want %v", gotValues, wantValues)
+	}
+}
+
 func TestBranch_RoutesToFirstMatchingBranch(t *testing.T) {
 	str := serde.String()
 	topo := ktopo.NewTopology()
