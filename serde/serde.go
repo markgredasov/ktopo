@@ -1,9 +1,14 @@
 package serde
 
 import (
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"math"
 )
+
+// numberSize - количество байт для представления числа
+const numberSize = 8
 
 type Serde[T any] interface {
 	Serialize(topic string, v T) ([]byte, error)
@@ -51,6 +56,34 @@ func JSON[T any]() Serde[T] {
 				return t, fmt.Errorf("serde: json unmarshal: %w", err)
 			}
 			return t, nil
+		},
+	)
+}
+
+func Int64() Serde[int64] {
+	return New(
+		func(_ string, v int64) ([]byte, error) {
+			return binary.BigEndian.AppendUint64(nil, uint64(v)), nil // nolint: gosec // побитовое преобразование
+		},
+		func(_ string, b []byte) (int64, error) {
+			if len(b) != numberSize {
+				return 0, fmt.Errorf("serde: int64 expects %d bytes, got %d", numberSize, len(b))
+			}
+			return int64(binary.BigEndian.Uint64(b)), nil // nolint: gosec // побитовое преобразование
+		},
+	)
+}
+
+func Float64() Serde[float64] {
+	return New(
+		func(_ string, v float64) ([]byte, error) {
+			return binary.BigEndian.AppendUint64(nil, math.Float64bits(v)), nil
+		},
+		func(_ string, b []byte) (float64, error) {
+			if len(b) != numberSize {
+				return 0, fmt.Errorf("serde: float64 expects %d bytes, got %d", numberSize, len(b))
+			}
+			return math.Float64frombits(binary.BigEndian.Uint64(b)), nil
 		},
 	)
 }
