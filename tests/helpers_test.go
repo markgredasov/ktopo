@@ -119,6 +119,13 @@ func rec(topic string, partition int32, offset int64, key, value string) kafka.R
 	}
 }
 
+// recAt - сообщение из топика in с заданной временной меткой.
+func recAt(offset int64, key, value string, ts time.Time) kafka.Record {
+	r := rec("in", 0, offset, key, value)
+	r.Timestamp = ts
+	return r
+}
+
 // values возвращает значения записанных сообщений строками.
 func values(recs []kafka.ProducerRecord) []string {
 	out := make([]string, 0, len(recs))
@@ -133,6 +140,15 @@ func keys(recs []kafka.ProducerRecord) []string {
 	out := make([]string, 0, len(recs))
 	for _, r := range recs {
 		out = append(out, string(r.Key))
+	}
+	return out
+}
+
+// keyValues возвращает записанные сообщения в виде "ключ=значение".
+func keyValues(p *fakeProducer) []string {
+	out := make([]string, 0, len(p.produced))
+	for _, r := range p.produced {
+		out = append(out, string(r.Key)+"="+string(r.Value))
 	}
 	return out
 }
