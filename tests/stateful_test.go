@@ -1,6 +1,7 @@
 package ktopo_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -94,5 +95,58 @@ func TestGroupedStream_EachOperatorHasOwnState(t *testing.T) {
 	got := producedByTopic(p)
 	for topic, w := range want {
 		assert.Equal(t, got[topic], w)
+	}
+}
+
+func TestReduce_FoldsValuesPerKey(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+
+	calls := 0
+	ktopo.From(topo, str, str, "in").
+		GroupByKey().
+		Reduce(func(acc, v string) string {
+			calls++
+			return acc + "+" + v
+		}).
+		To("out", str, str)
+
+	p, _, _ := runRecords(t, topo,
+		rec("in", 0, 0, "a", "1"),
+		rec("in", 0, 1, "b", "2"),
+		rec("in", 0, 2, "a", "3"),
+		rec("in", 0, 3, "a", "4"),
+	)
+
+	assert.Equal(t, keyValues(p), []string{"a=1", "b=2", "a=1+3", "a=1+3+4"})
+	if calls != 2 {
+		t.Errorf("reducer called %d times, want 2 (first value of key is ignored by operator)", calls)
+	}
+}
+
+func TestReduce_PanicKeepsStateUnchanged(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+	ktopo.From(topo, str, str, "in").
+		GroupByKey().
+		Reduce(func(acc, v string) string {
+			if v == "boom" {
+				panic("panic")
+			}
+			return acc + "+" + v
+		}).
+		To("out", str, str)
+
+	p, _, logs := runRecords(t, topo,
+		rec("in", 0, 0, "a", "1"),
+		rec("in", 0, 1, "a", "boom"),
+		rec("in", 0, 2, "a", "2"),
+	)
+
+	assert.Equal(t, keyValues(p), []string{"a=1", "a=1+2"})
+	for _, s := range []string{"panic", "operator=reduce-2"} {
+		if !strings.Contains(logs, s) {
+			t.Errorf("logs do not contain %q:\n%s", s, logs)
+		}
 	}
 }
