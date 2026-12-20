@@ -23,6 +23,13 @@ func (g GroupedStream[K, V]) Count() *Stream[K, int64] {
 	return statefulNode(g, "count", func(_ K, _ V, n int64, _ bool) int64 { return n + 1 }, identity[int64])
 }
 
+// Reduce свертывает значения по ключу функцией f. Первое значение ключа становится
+// начальным значением агрегата, f для него не вызывается. Далее f получает текущее
+// значение агрегата и новое значение сообщения
+func (g GroupedStream[K, V]) Reduce(f func(acc, v V) V) *Stream[K, V] {
+	return reduceNode(g, "reduce", f)
+}
+
 // requireComparableKey регистрирует ошибку топологии, если K нельзя использовать
 // как ключ map. Состояние хранится по ключу сообщения.
 func requireComparableKey[K any](t *Topology, op string) {
@@ -58,6 +65,19 @@ func statefulNode[K, V, S, O any](
 	}, g.s.n)
 
 	return &Stream[K, O]{t: g.s.t, n: n}
+}
+
+// reduceNode - общая часть Reduce, Sum, Min и Max
+func reduceNode[K, V any](g GroupedStream[K, V], kind string, f func(acc, v V) V) *Stream[K, V] {
+	return statefulNode(g, kind,
+		func(_ K, v, acc V, found bool) V {
+			if !found {
+				return v
+			}
+			return f(acc, v)
+		},
+		identity[V],
+	)
 }
 
 func identity[T any](v T) T { return v }
