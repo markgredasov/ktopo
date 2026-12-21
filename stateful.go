@@ -57,6 +57,21 @@ func Sum[K any, V Number](g GroupedStream[K, V]) *Stream[K, V] {
 	return reduceNode(g, "sum", func(acc, v V) V { return acc + v })
 }
 
+// Avg вычисляет среднее по ключу. Сумма накапливается в float64
+func Avg[K any, V Number](g GroupedStream[K, V]) *Stream[K, float64] {
+	return statefulNode(g, "avg",
+		func(_ K, v V, s avgState, _ bool) avgState {
+			return avgState{sum: s.sum + float64(v), count: s.count + 1}
+		},
+		func(s avgState) float64 { return s.sum / float64(s.count) },
+	)
+}
+
+type avgState struct {
+	sum   float64
+	count int
+}
+
 // requireComparableKey регистрирует ошибку топологии, если K нельзя использовать
 // как ключ map. Состояние хранится по ключу сообщения.
 func requireComparableKey[K any](t *Topology, op string) {
