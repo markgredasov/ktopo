@@ -197,3 +197,47 @@ func TestAggregate_ChangesValueType(t *testing.T) {
 
 	assert.Equal(t, keyValues(p), []string{"a=102", "a=105"})
 }
+
+func TestSum_SumsIntegersPerKey(t *testing.T) {
+	str, num := serde.String(), serde.JSON[int]()
+	topo := ktopo.NewTopology()
+	ktopo.Sum(ktopo.From(topo, str, num, "in").GroupByKey()).To("out", str, num)
+
+	p, _, _ := runRecords(t, topo,
+		rec("in", 0, 0, "a", "5"),
+		rec("in", 0, 1, "b", "7"),
+		rec("in", 0, 2, "a", "10"),
+	)
+
+	assert.Equal(t, keyValues(p), []string{"a=5", "b=7", "a=15"})
+}
+
+func TestSum_SumsFloatsPerKey(t *testing.T) {
+	str, num := serde.String(), serde.JSON[float64]()
+	topo := ktopo.NewTopology()
+	ktopo.Sum(ktopo.From(topo, str, num, "in").GroupByKey()).To("out", str, num)
+
+	p, _, _ := runRecords(t, topo,
+		rec("in", 0, 0, "a", "1.5"),
+		rec("in", 0, 1, "b", "7.5"),
+		rec("in", 0, 2, "a", "10.5"),
+	)
+
+	assert.Equal(t, keyValues(p), []string{"a=1.5", "b=7.5", "a=12"})
+}
+
+func TestAvg_AveragesPerKeyAndReturnsFloat(t *testing.T) {
+	str, in, out := serde.String(), serde.JSON[int](), serde.JSON[float64]()
+	topo := ktopo.NewTopology()
+	ktopo.Avg(ktopo.From(topo, str, in, "in").GroupByKey()).To("out", str, out)
+
+	p, _, _ := runRecords(t, topo,
+		rec("in", 0, 0, "a", "1"),
+		rec("in", 0, 1, "a", "2"),
+		rec("in", 0, 2, "b", "10"),
+		rec("in", 0, 3, "a", "3"),
+		rec("in", 0, 4, "a", "4"),
+	)
+
+	assert.Equal(t, keyValues(p), []string{"a=1", "a=1.5", "b=10", "a=2", "a=2.5"})
+}
