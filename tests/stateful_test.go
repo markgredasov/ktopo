@@ -241,3 +241,59 @@ func TestAvg_AveragesPerKeyAndReturnsFloat(t *testing.T) {
 
 	assert.Equal(t, keyValues(p), []string{"a=1", "a=1.5", "b=10", "a=2", "a=2.5"})
 }
+
+func TestMinMax_Integers(t *testing.T) {
+	str, num := serde.String(), serde.JSON[int]()
+
+	tests := []struct {
+		name  string
+		build func(g ktopo.GroupedStream[string, int]) *ktopo.Stream[string, int]
+		want  []string
+	}{
+		{"min", ktopo.Min[string, int], []string{"a=5", "a=3", "a=3"}},
+		{"max", ktopo.Max[string, int], []string{"a=5", "a=5", "a=8"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			topo := ktopo.NewTopology()
+			tt.build(ktopo.From(topo, str, num, "in").GroupByKey()).To("out", str, num)
+
+			p, _, _ := runRecords(t, topo,
+				rec("in", 0, 0, "a", "5"),
+				rec("in", 0, 1, "a", "3"),
+				rec("in", 0, 2, "a", "8"),
+			)
+
+			assert.Equal(t, keyValues(p), tt.want)
+		})
+	}
+}
+
+func TestMinMax_Strings(t *testing.T) {
+	str := serde.String()
+
+	tests := []struct {
+		name  string
+		build func(g ktopo.GroupedStream[string, string]) *ktopo.Stream[string, string]
+		want  []string
+	}{
+		{"min", ktopo.Min[string, string], []string{"a=pear", "a=apple", "a=apple"}},
+		{"max", ktopo.Max[string, string], []string{"a=pear", "a=pear", "a=zebra"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			topo := ktopo.NewTopology()
+			tt.build(ktopo.From(topo, str, str, "in").GroupByKey()).To("out", str, str)
+
+			p, _, _ := runRecords(t, topo,
+				rec("in", 0, 0, "a", "pear"),
+				rec("in", 0, 1, "a", "apple"),
+				rec("in", 0, 2, "a", "zebra"),
+			)
+
+			assert.Equal(t, keyValues(p), tt.want)
+		})
+	}
+}
