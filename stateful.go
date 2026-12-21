@@ -30,6 +30,21 @@ func (g GroupedStream[K, V]) Reduce(f func(acc, v V) V) *Stream[K, V] {
 	return reduceNode(g, "reduce", f)
 }
 
+// Aggregate - обобщенная агрегация. Для нового ключа начальное значение агрегата
+// создается вызовом initial (отдельно для каждого ключа, поэтому изменяемые типы
+// вроде слайсов и map не разделяются между ключами), затем для каждого сообщения
+// вызывается f, возвращающая новое значение агрегата
+func (g GroupedStream[K, V]) Aggregate[A any](initial func() A, f func(k K, v V, acc A) A) *Stream[K, A] {
+	return statefulNode(g, "aggregate",
+		func(k K, v V, acc A, found bool) A {
+			if !found {
+				acc = initial()
+			}
+			return f(k, v, acc)
+		}, identity[A],
+	)
+}
+
 // requireComparableKey регистрирует ошибку топологии, если K нельзя использовать
 // как ключ map. Состояние хранится по ключу сообщения.
 func requireComparableKey[K any](t *Topology, op string) {
