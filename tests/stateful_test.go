@@ -150,3 +150,50 @@ func TestReduce_PanicKeepsStateUnchanged(t *testing.T) {
 		}
 	}
 }
+
+func TestAggregate_UsesFreshInitialValuePerKey(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+
+	inits := 0
+	ktopo.From(topo, str, str, "in").
+		GroupByKey().
+		Aggregate(
+			func() []string {
+				inits++
+				return make([]string, 0, 4)
+			},
+			func(_, v string, acc []string) []string { return append(acc, v) },
+		).
+		To("out", str, serde.JSON[[]string]())
+
+	p, _, _ := runRecords(t, topo,
+		rec("in", 0, 0, "a", "x"),
+		rec("in", 0, 1, "b", "y"),
+		rec("in", 0, 2, "a", "z"),
+	)
+
+	assert.Equal(t, keyValues(p), []string{`a=["x"]`, `b=["y"]`, `a=["x","z"]`})
+	if inits != 2 {
+		t.Errorf("initial called %d times, want 2", inits)
+	}
+}
+
+func TestAggregate_ChangesValueType(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+	ktopo.From(topo, str, str, "in").
+		GroupByKey().
+		Aggregate(
+			func() int { return 100 },
+			func(_, v string, acc int) int { return acc + len(v) },
+		).
+		To("out", str, serde.JSON[int]())
+
+	p, _, _ := runRecords(t, topo,
+		rec("in", 0, 0, "a", "ab"),
+		rec("in", 0, 1, "a", "cde"),
+	)
+
+	assert.Equal(t, keyValues(p), []string{"a=102", "a=105"})
+}
