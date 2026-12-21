@@ -6,6 +6,13 @@ import (
 	"reflect"
 )
 
+// Number - числовые типы, для которых определены Sum и Avg
+type Number interface {
+	~int | ~int8 | ~int16 | ~int32 | ~int64 |
+		~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr |
+		~float32 | ~float64
+}
+
 type GroupedStream[K, V any] struct {
 	s Stream[K, V]
 }
@@ -43,6 +50,11 @@ func (g GroupedStream[K, V]) Aggregate[A any](initial func() A, f func(k K, v V,
 			return f(k, v, acc)
 		}, identity[A],
 	)
+}
+
+// Sum суммирует значения по ключу
+func Sum[K any, V Number](g GroupedStream[K, V]) *Stream[K, V] {
+	return reduceNode(g, "sum", func(acc, v V) V { return acc + v })
 }
 
 // requireComparableKey регистрирует ошибку топологии, если K нельзя использовать
