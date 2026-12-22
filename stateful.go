@@ -1,6 +1,7 @@
 package ktopo
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"reflect"
@@ -65,6 +66,16 @@ func Avg[K any, V Number](g GroupedStream[K, V]) *Stream[K, float64] {
 		},
 		func(s avgState) float64 { return s.sum / float64(s.count) },
 	)
+}
+
+// Min находит минимальное значение по ключу
+func Min[K any, V cmp.Ordered](g GroupedStream[K, V]) *Stream[K, V] {
+	return reduceNode(g, "min", func(acc, v V) V { return min(acc, v) })
+}
+
+// Max находит максимальное значение по ключу
+func Max[K any, V cmp.Ordered](g GroupedStream[K, V]) *Stream[K, V] {
+	return reduceNode(g, "max", func(acc, v V) V { return max(acc, v) })
 }
 
 type avgState struct {
