@@ -369,3 +369,29 @@ func TestDistinct_RetentionMustBePositive(t *testing.T) {
 		}
 	}
 }
+
+func TestStateful_NotComparableKeyIsValidationError(t *testing.T) {
+	str := serde.String()
+	bs := serde.Bytes()
+
+	tests := []struct {
+		name  string
+		build func(topo *ktopo.Topology)
+	}{
+		{name: "GroupByKey", build: func(topo *ktopo.Topology) { ktopo.From(topo, bs, str, "in").GroupByKey() }},
+		{name: "Distinct", build: func(topo *ktopo.Topology) { ktopo.From(topo, bs, str, "in").Distinct(time.Hour) }},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			topo := ktopo.NewTopology()
+			tt.build(topo)
+
+			err := topo.Validate()
+			assert.Error(t, err)
+			for _, s := range []string{tt.name, "not comparable"} {
+				assert.ErrorContains(t, err, s)
+			}
+		})
+	}
+}

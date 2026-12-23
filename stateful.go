@@ -91,7 +91,7 @@ func Max[K any, V cmp.Ordered](g GroupedStream[K, V]) *Stream[K, V] {
 //
 // retention должен быть положительным, тип ключа - сравнимым (иначе Validate вернет ошибку).
 func (s *Stream[K, V]) Distinct(retention time.Duration) *Stream[K, V] {
-	requireComparableKey[K](s.t, "distinct")
+	requireComparableKey[K](s.t, "Distinct")
 	if retention <= 0 {
 		s.t.fail(fmt.Errorf("ktopo: Distinct: retention must be positive, got %v", retention))
 	}
