@@ -24,7 +24,7 @@ tasks:
   tests:run:
     desc: "Запустить все тесты"
     cmds:
-      - go test -v -coverprofile=coverage.out ./... -coverpkg=.
+      - go test -v -coverprofile=coverage.out -coverpkg=./... $(go list ./... | grep -v '/examples/')
   
   tests:coverage:
     desc: "Запустить все тесты с подсчетом покрытия"
