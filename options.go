@@ -36,7 +36,7 @@ func WithBrokers(brokers ...string) Option {
 	return func(s *settings) { s.cfg.Kafka.Brokers = brokers }
 }
 
-// WithStart задает начальное смещение
+// WithStartOffset задает начальное смещение
 func WithStartOffset(offset kafka.StartOffset) Option {
 	return func(s *settings) { s.cfg.StartOffset = offset }
 }

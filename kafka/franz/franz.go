@@ -11,8 +11,6 @@ import (
 	"github.com/markgredasov/ktopo/kafka"
 )
 
-var ErrNotImplemented = fmt.Errorf("not implemented yet")
-
 // NewClients создает и возвращает потребителя и производителя сообщений в Kafka
 func NewClients(cfg kafka.Config, groupID string, startOffset kafka.StartOffset) (kafka.Consumer, kafka.Producer, error) {
 	commonOpts := commonOpts(cfg)

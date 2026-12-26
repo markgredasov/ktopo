@@ -10,6 +10,7 @@ import (
 // numberSize - количество байт для представления числа
 const numberSize = 8
 
+// Serde - интерфейс, которому должны удовлетворять сериализаторы/десериализаторы
 type Serde[T any] interface {
 	Serialize(topic string, v T) ([]byte, error)
 	Deserialize(topic string, data []byte) (T, error)
@@ -23,10 +24,12 @@ type funcSerde[T any] struct {
 func (f funcSerde[T]) Serialize(topic string, v T) ([]byte, error)      { return f.ser(topic, v) }
 func (f funcSerde[T]) Deserialize(topic string, data []byte) (T, error) { return f.de(topic, data) }
 
+// New создает экземпляр funcSerde по функциям для сериализации и десериализации
 func New[T any](ser func(string, T) ([]byte, error), de func(string, []byte) (T, error)) Serde[T] {
 	return funcSerde[T]{ser: ser, de: de}
 }
 
+// String создает Serde для сообщения-строки
 func String() Serde[string] {
 	return New(
 		func(_, s string) ([]byte, error) { return []byte(s), nil },
@@ -34,6 +37,7 @@ func String() Serde[string] {
 	)
 }
 
+// Bytes создает Serde для сообщений в виде сырых байтов
 func Bytes() Serde[[]byte] {
 	return New(
 		func(s string, b []byte) ([]byte, error) { return b, nil },
@@ -41,6 +45,7 @@ func Bytes() Serde[[]byte] {
 	)
 }
 
+// JSON создает Serde для сообщений в формате JSON
 func JSON[T any]() Serde[T] {
 	return New(
 		func(_ string, t T) ([]byte, error) {
@@ -60,6 +65,7 @@ func JSON[T any]() Serde[T] {
 	)
 }
 
+// Int64 создает Serde для сообщений в формате Int64
 func Int64() Serde[int64] {
 	return New(
 		func(_ string, v int64) ([]byte, error) {
@@ -74,6 +80,7 @@ func Int64() Serde[int64] {
 	)
 }
 
+// Float64 создает Serde для сообщений в формате Float64
 func Float64() Serde[float64] {
 	return New(
 		func(_ string, v float64) ([]byte, error) {

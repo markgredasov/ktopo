@@ -14,6 +14,7 @@ type Number interface {
 		~float32 | ~float64
 }
 
+// GroupedStream - сгруппированный поток
 type GroupedStream[K, V any] struct {
 	s Stream[K, V]
 }
