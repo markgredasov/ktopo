@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"time"
 )
 
 // Number - числовые типы, для которых определены Sum и Avg
@@ -76,6 +77,34 @@ func Min[K any, V cmp.Ordered](g GroupedStream[K, V]) *Stream[K, V] {
 // Max находит максимальное значение по ключу
 func Max[K any, V cmp.Ordered](g GroupedStream[K, V]) *Stream[K, V] {
 	return reduceNode(g, "max", func(acc, v V) V { return max(acc, v) })
+}
+
+// Distinct удаляет дубликаты по ключу: первое сообщение с ключом пропускается, а все
+// последующие с тем же ключом, пришедшие в течение retention, отбрасываются.
+//
+// Интервал отсчитывается от первого пропущенного сообщения по времени самих сообщений
+// (Meta.Timestamp), а не по часам процесса. Когда с момента первого сообщения проходит
+// retention, следующее сообщение с этим ключом снова пропускается и начинает новый
+// интервал. Устаревшие ключи удаляются из памяти по мере продвижения времени потока
+// (максимальной временной метки среди прочитанных сообщений), поэтому очень поздние
+// сообщения могут пройти повторно.
+//
+// retention должен быть положительным, тип ключа - сравнимым (иначе Validate вернет ошибку).
+func (s *Stream[K, V]) Distinct(retention time.Duration) *Stream[K, V] {
+	requireComparableKey[K](s.t, "Distinct")
+	if retention <= 0 {
+		s.t.fail(fmt.Errorf("ktopo: Distinct: retention must be positive, got %v", retention))
+	}
+
+	seen := newExpiringSet(retention)
+	n := s.t.addNode("distinct", func(ctx context.Context, e envelope, emit emitFunc) error {
+		if !seen.add(e.key, e.meta.Timestamp) {
+			return nil
+		}
+		return emit(ctx, e)
+	}, s.n)
+
+	return &Stream[K, V]{t: s.t, n: n}
 }
 
 type avgState struct {

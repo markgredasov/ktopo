@@ -297,3 +297,101 @@ func TestMinMax_Strings(t *testing.T) {
 		})
 	}
 }
+
+func TestDistinct_DropsDuplicatesWithinRetention(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+	ktopo.From(topo, str, str, "in").
+		Distinct(10*time.Second).
+		To("out", str, str)
+
+	t0 := testTime
+	p, _, _ := runRecords(t, topo,
+		recAt(0, "a", "first", t0),
+		recAt(1, "a", "dup1", t0.Add(1*time.Second)),
+		recAt(2, "b", "other", t0.Add(2*time.Second)),
+		recAt(3, "a", "dup2", t0.Add(5*time.Second)),
+	)
+
+	assert.Equal(t, values(p.produced), []string{"first", "other"})
+}
+
+func TestDistinct_PassesKeyAgainAfterRetention(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+	ktopo.From(topo, str, str, "in").
+		Distinct(10*time.Second).
+		To("out", str, str)
+
+	t0 := testTime
+
+	p, _, _ := runRecords(t, topo,
+		recAt(0, "a", "first", t0),
+		recAt(1, "a", "dup1", t0.Add(5*time.Second)),
+		recAt(2, "a", "second", t0.Add(10*time.Second)),
+		recAt(3, "a", "dup2", t0.Add(12*time.Second)),
+		recAt(4, "a", "third", t0.Add(25*time.Second)),
+	)
+
+	assert.Equal(t, values(p.produced), []string{"first", "second", "third"})
+}
+
+func TestDistinct_ForgetsExpiredKeysAndKeepsOthers(t *testing.T) {
+	str := serde.String()
+	topo := ktopo.NewTopology()
+	ktopo.From(topo, str, str, "in").
+		Distinct(10*time.Second).
+		To("out", str, str)
+
+	t0 := testTime
+
+	p, _, _ := runRecords(t, topo,
+		recAt(0, "a", "a1", t0),
+		recAt(1, "b", "b1", t0.Add(5*time.Second)),
+		recAt(2, "a", "a2", t0.Add(10*time.Second)),
+		recAt(3, "c", "c1", t0.Add(12*time.Second)),
+		recAt(4, "b", "b-dup", t0.Add(13*time.Second)),
+	)
+
+	assert.Equal(t, values(p.produced), []string{"a1", "b1", "a2", "c1"})
+}
+
+func TestDistinct_RetentionMustBePositive(t *testing.T) {
+	str := serde.String()
+
+	for _, retention := range []time.Duration{0, -time.Second} {
+		topo := ktopo.NewTopology()
+		ktopo.From(topo, str, str, "in").Distinct(retention)
+
+		err := topo.Validate()
+		if err == nil || !strings.Contains(err.Error(), "retention must be positive") {
+			t.Errorf("retention %v: Validate() = %v, want error about retention", retention, err)
+		}
+	}
+}
+
+func TestStateful_NotComparableKeyIsValidationError(t *testing.T) {
+	str := serde.String()
+	bs := serde.Bytes()
+
+	tests := []struct {
+		name  string
+		build func(topo *ktopo.Topology)
+	}{
+		{name: "GroupByKey", build: func(topo *ktopo.Topology) { ktopo.From(topo, bs, str, "in").GroupByKey() }},
+		{name: "Distinct", build: func(topo *ktopo.Topology) { ktopo.From(topo, bs, str, "in").Distinct(time.Hour) }},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			topo := ktopo.NewTopology()
+			tt.build(topo)
+
+			err := topo.Validate()
+			assert.Error(t, err)
+			for _, s := range []string{tt.name, "not comparable"} {
+				assert.ErrorContains(t, err, s)
+			}
+		})
+	}
+}
