@@ -55,6 +55,10 @@ linters:
           - gosec
 
   settings:
+    funlen:
+      lines: 100
+      statements: 40
+      ignore-comments: true
 
     gosec:
       config:
@@ -65,7 +69,7 @@ linters:
         confidence: "medium"
 
     cyclop:
-      max-complexity: 20
+      max-complexity: 15
 
     depguard:
       rules:
@@ -76,6 +80,8 @@ linters:
 
     revive:
       severity: warning
+      rules:
+        - name: exported
 
     forbidigo:
       exclude-godoc-examples: true

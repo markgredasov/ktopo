@@ -6,6 +6,7 @@ import (
 	"github.com/markgredasov/ktopo/kafka"
 )
 
+// Meta - мета-информация о сообщении
 type Meta struct {
 	Topic     string
 	Partition int32

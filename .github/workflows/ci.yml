@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: ./go.mod
+          cache: true
+          cache-dependency-path: ./go.sum
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.16.0
+          args: --config=.golangci.yml ./...
+
+      - name: Run tests
+        run: go test -v -coverprofile=coverage.out -coverpkg=./... ./...
+
+      - name: Check test coverage
+        run: |
+          go tool cover -func=coverage.out
+
+          COVERAGE=$(go tool cover -func=coverage.out | awk '/^total:/ {
+            gsub("%", "", $3);
+            print $3
+          }')
+
+          echo "Total coverage: ${COVERAGE}%"
+
+          if [ -z "$COVERAGE" ]; then
+            echo "Failed to calculate coverage"
+            exit 1
+          fi
+
+          if ! awk -v coverage="$COVERAGE" 'BEGIN { exit !(coverage > 70) }'; then
+            echo "Coverage must be greater than 70% (current: ${COVERAGE}%)"
+            exit 1
+          fi
+
+          echo "Coverage check passed"
+
+      - name: Run tests with race detector
+        run: go test -race -v ./...
+
+      - name: Build
+        run: go build ./...

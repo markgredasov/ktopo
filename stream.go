@@ -9,11 +9,13 @@ import (
 	"github.com/markgredasov/ktopo/serde"
 )
 
+// Stream - поток сообщений
 type Stream[K, V any] struct {
 	t *Topology
 	n *node
 }
 
+// SinkOption - тип для общих настроек для узла-стока
 type SinkOption func(*sinkConfig)
 
 type sinkConfig struct {
