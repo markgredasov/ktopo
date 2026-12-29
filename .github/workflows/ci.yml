@@ -58,8 +58,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: ${{ matrix.go }}
-          check-latest: true
+          go-version: 'stable'
           cache: true
           cache-dependency-path: ./go.sum
 
