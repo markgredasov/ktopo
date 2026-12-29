@@ -2,7 +2,7 @@ package kafkafranz
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"slices"
 	"time"
 
@@ -12,8 +12,11 @@ import (
 )
 
 // NewClients создает и возвращает потребителя и производителя сообщений в Kafka
-func NewClients(cfg kafka.Config, groupID string, startOffset kafka.StartOffset) (kafka.Consumer, kafka.Producer, error) {
-	commonOpts := commonOpts(cfg)
+func NewClients(cfg kafka.Config, groupID string, startOffset kafka.StartOffset, log *slog.Logger) (kafka.Consumer, kafka.Producer, error) {
+	if log == nil {
+		log = slog.Default()
+	}
+	commonOpts := commonOpts(cfg, log)
 
 	reset := kgo.NewOffset().AtStart()
 	if startOffset == kafka.Latest {
@@ -43,7 +46,7 @@ func NewClients(cfg kafka.Config, groupID string, startOffset kafka.StartOffset)
 		return nil, nil, fmt.Errorf("kafkafranz: create producer: %w", err)
 	}
 
-	log.Println("consumer and producer created")
+	log.Info("kafka clients created", "group", groupID, "start_offset", string(startOffset))
 
 	return &consumer{client: cons}, &producer{client: prod}, nil
 }
