@@ -40,8 +40,8 @@ func String() Serde[string] {
 // Bytes создает Serde для сообщений в виде сырых байтов
 func Bytes() Serde[[]byte] {
 	return New(
-		func(s string, b []byte) ([]byte, error) { return b, nil },
-		func(s string, b []byte) ([]byte, error) { return b, nil },
+		func(_ string, b []byte) ([]byte, error) { return b, nil },
+		func(_ string, b []byte) ([]byte, error) { return b, nil },
 	)
 }
 

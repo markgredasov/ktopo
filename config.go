@@ -25,6 +25,6 @@ func DefaultConfig() Config {
 }
 
 // LoadConfig загружает конфигурацию из YAML-файла
-func LoadConfig(path string) (Config, error) {
+func LoadConfig(_ string) (Config, error) {
 	return Config{}, fmt.Errorf("ktopo: LoadConfig is not implemented yet")
 }

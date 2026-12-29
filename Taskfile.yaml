@@ -21,6 +21,14 @@ env:
   PROJECT_ROOT: '{{.PROJECT_ROOT}}'
 
 tasks:
+  ci:
+    desc: "Выполнить локально те же проверки, что и CI"
+    cmds:
+      - task: fmt:check
+      - task: lint:run
+      - task: tests:run
+      - task: build:static
+
   tests:run:
     desc: "Запустить все тесты"
     cmds:
@@ -30,7 +38,34 @@ tasks:
     desc: "Запустить все тесты с подсчетом покрытия"
     cmds:
       - go tool cover -func=coverage.out
-    
+
+  fmt:check:
+    desc: "Проверить форматирование gofmt"
+    cmds:
+      - |
+        out="$(gofmt -l .)"
+        if [ -n "$out" ]; then
+          echo "Файлы не отформатированы gofmt:"
+          echo "$out"
+          exit 1
+        fi
+
+  build:static:
+    desc: "Собрать без cgo под linux/amd64, linux/arm64, darwin/arm64, windows/amd64"
+    cmds:
+      - |
+        for target in linux/amd64 linux/arm64 darwin/arm64 windows/amd64; do
+          goos="${target%/*}"
+          goarch="${target#*/}"
+          echo "build ${goos}/${goarch}"
+          GOOS="$goos" GOARCH="$goarch" CGO_ENABLED=0 go build -o "bin/${goos}-${goarch}/" ./... || exit 1
+        done
+
+  vuln:run:
+    desc: "Проверить зависимости и стандартную библиотеку на известные уязвимости"
+    cmds:
+      - go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
   lint:install:
     desc: "Установить golangci-lint"
     cmds:
