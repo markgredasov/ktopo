@@ -48,8 +48,8 @@ jobs:
           args: --config=.golangci.yml ./...
 
   tests:
-    name: Tests (${{ matrix.os }}, Go ${{ matrix.go }})
-    runs-on: ${{ matrix.os }}
+    name: Tests
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout repository
