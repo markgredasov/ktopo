@@ -33,6 +33,7 @@ linters:
     - bodyclose
     - asciicheck
     - cyclop
+    - funlen
     - dupl
     - ineffassign
     - unparam
@@ -52,12 +53,19 @@ linters:
         linters:
           - cyclop
           - dupl
+          - funlen
           - gosec
+          - revive
+          
+      - path: ^examples/
+        linters:
+          - forbidigo
+          - revive
 
   settings:
     funlen:
       lines: 100
-      statements: 40
+      statements: -1
       ignore-comments: true
 
     gosec:
@@ -81,7 +89,29 @@ linters:
     revive:
       severity: warning
       rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
         - name: exported
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: package-comments
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: var-declaration
+        - name: var-naming
 
     forbidigo:
       exclude-godoc-examples: true
@@ -91,6 +121,8 @@ linters:
           msg: "Запрещено использовать time.Sleep в продакшен-коде (используй таймеры/контекст)"
         - pattern: '^http\.DefaultClient$'
           msg: "Не используй http.DefaultClient (нет таймаутов); создай *http.Client с таймаутами"
+        - pattern: '^log\.(Print|Printf|Println|Fatal|Fatalf|Fatalln|Panic|Panicf|Panicln)$'
+          msg: "Используй log/slog (логгер из настроек приложения) вместо стандартного log"
 
 formatters:
   enable:
@@ -98,7 +130,9 @@ formatters:
     - gci
   settings:
     gofumpt:
-      extra-rules: true
+      extra:
+        group-params: true
+        clothe-returns: true
     gci:
       sections:
         - Standard

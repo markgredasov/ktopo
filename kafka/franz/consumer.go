@@ -3,7 +3,7 @@ package kafkafranz
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 
 	"github.com/twmb/franz-go/pkg/kerr"
 	"github.com/twmb/franz-go/pkg/kgo"
@@ -14,12 +14,13 @@ import (
 
 type consumer struct {
 	client *kgo.Client
+	log    *slog.Logger
 }
 
 // Subscribe добавляет топики, партиции сами распределятся по потребителям, состоящим в одной группе
 func (c *consumer) Subscribe(_ context.Context, topics []string) error {
 	c.client.AddConsumeTopics(topics...)
-	log.Println("consumer subscribed for topics:", topics)
+	c.log.Info("consumer subscribed", "topics", topics)
 	return nil
 }
 

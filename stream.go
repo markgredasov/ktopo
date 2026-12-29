@@ -9,7 +9,8 @@ import (
 	"github.com/markgredasov/ktopo/serde"
 )
 
-// Stream - поток сообщений
+// Stream - поток сообщений с ключом типа K и значением типа V. Потоки создаются
+// функцией From, а операторы-методы возвращают новый поток, что позволяет строить цепочки.
 type Stream[K, V any] struct {
 	t *Topology
 	n *node

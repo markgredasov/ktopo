@@ -37,7 +37,9 @@ func (a *App) Run(ctx context.Context) error {
 
 	if consumer == nil || producer == nil {
 		var err error
-		consumer, producer, err = kafkafranz.NewClients(a.set.cfg.Kafka, a.set.cfg.AppID, a.set.cfg.StartOffset)
+		consumer, producer, err = kafkafranz.NewClients(
+			a.set.cfg.Kafka, a.set.cfg.AppID, a.set.cfg.StartOffset, a.set.logger,
+		)
 		if err != nil {
 			return fmt.Errorf("ktopo: create kafka clients: %w", err)
 		}

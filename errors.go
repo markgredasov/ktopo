@@ -16,9 +16,11 @@ type OperatorError struct {
 	Err      error
 }
 
+// Error возвращает описание ошибки: имя оператора, мета-информацию о сообщении, причину ошибки
 func (e *OperatorError) Error() string {
-	return fmt.Sprintf("kflow: operator %q failed at %s[%d]@%d: %v",
+	return fmt.Sprintf("ktopo: operator %q failed at %s[%d]@%d: %v",
 		e.Operator, e.Meta.Topic, e.Meta.Partition, e.Meta.Offset, e.Err)
 }
 
+// Unwrap возвращает исходную ошибку
 func (e *OperatorError) Unwrap() error { return e.Err }

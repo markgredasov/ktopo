@@ -21,7 +21,7 @@ type producer struct {
 func (p *producer) Produce(ctx context.Context, rec kafka.ProducerRecord) error {
 	r := toFranzRecord(rec)
 
-	p.client.Produce(ctx, r, func(r *kgo.Record, err error) {
+	p.client.Produce(ctx, r, func(_ *kgo.Record, err error) {
 		if err == nil {
 			return
 		}

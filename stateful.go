@@ -15,7 +15,9 @@ type Number interface {
 		~float32 | ~float64
 }
 
-// GroupedStream - сгруппированный поток
+// GroupedStream - поток, сгрупированный по ключу сообщения. К нему применяются агрегирующие операторы:
+// Count, Reduce, Aggregate, Sum, Avg, Min, Max. Состояние хранится в памяти процесса и не переживает
+// перезапуск приложения.
 type GroupedStream[K, V any] struct {
 	s Stream[K, V]
 }
