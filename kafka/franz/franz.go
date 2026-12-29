@@ -48,5 +48,5 @@ func NewClients(cfg kafka.Config, groupID string, startOffset kafka.StartOffset,
 
 	log.Info("kafka clients created", "group", groupID, "start_offset", string(startOffset))
 
-	return &consumer{client: cons}, &producer{client: prod}, nil
+	return &consumer{client: cons, log: log}, &producer{client: prod}, nil
 }

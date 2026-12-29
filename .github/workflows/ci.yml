@@ -50,7 +50,7 @@ jobs:
   tests:
     name: Tests
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -58,19 +58,9 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: ./go.mod
+          go-version: 'stable'
           cache: true
           cache-dependency-path: ./go.sum
-
-      - name: Run tests with coverage
-        run: |
-          PACKAGES=$(go list ./... | grep -v '/examples/')
-          COVERPKG=$(printf '%s\n' "$PACKAGES" | paste -sd, -)
-
-          go test -v \
-            -coverprofile=coverage.out \
-            -coverpkg="$COVERPKG" \
-            $PACKAGES
 
       - name: Run tests with race detector and coverage
         run: |
@@ -83,7 +73,6 @@ jobs:
             $PACKAGES
 
       - name: Check test coverage
-        if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
         run: |
           go tool cover -func=coverage.out
 
@@ -105,6 +94,7 @@ jobs:
           fi
 
           echo "Coverage check passed"
+          
   build:
     name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
     runs-on: ubuntu-latest
