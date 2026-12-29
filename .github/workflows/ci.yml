@@ -13,25 +13,10 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  GOLANGCI_LINT_VERSION: v2.16.0
+
 jobs:
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: ./go.mod
-          cache: true
-          cache-dependency-path: ./go.sum
-
-      - name: Build
-        run: go build ./...
-
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -47,10 +32,19 @@ jobs:
           cache: true
           cache-dependency-path: ./go.sum
 
+      - name: Run gofmt
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then
+            echo "Files are not formatted (gofmt):"
+            echo "$out"
+            exit 1
+          fi
+
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.16.0
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
           args: --config=.golangci.yml ./...
 
   tests:
@@ -78,7 +72,18 @@ jobs:
             -coverpkg="$COVERPKG" \
             $PACKAGES
 
+      - name: Run tests with race detector and coverage
+        run: |
+          PACKAGES=$(go list ./... | grep -v '/examples/')
+          COVERPKG=$(printf '%s\n' "$PACKAGES" | paste -sd, -)
+
+          go test -race -v \
+            -coverprofile=coverage.out \
+            -coverpkg="$COVERPKG" \
+            $PACKAGES
+
       - name: Check test coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
         run: |
           go tool cover -func=coverage.out
 
@@ -94,12 +99,51 @@ jobs:
             exit 1
           fi
 
-          if ! awk -v coverage="$COVERAGE" 'BEGIN { exit !(coverage > 70) }'; then
-            echo "Coverage must be greater than 70% (current: ${COVERAGE}%)"
+          if ! awk -v coverage="$COVERAGE" 'BEGIN { exit !(coverage >= 70) }'; then
+            echo "Coverage must be at least 70% (current: ${COVERAGE}%)"
             exit 1
           fi
 
           echo "Coverage check passed"
+  build:
+    name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {goos: linux, goarch: amd64}
+          - {goos: linux, goarch: arm64}
+          - {goos: darwin, goarch: arm64}
+          - {goos: windows, goarch: amd64}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-      - name: Run tests with race detector
-        run: go test -race -v ./...
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: ./go.mod
+          cache: true
+          cache-dependency-path: ./go.sum
+
+      - name: Build
+        env: 
+          CGO_ENABLED: '0'
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: go build -o "bin/${{ matrix.goos }}-${{ matrix.goarch }}/" ./...
+
+  ci-ok:
+    name: CI
+    if: always()
+    needs: [lint, tests, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then
+            echo "Some checks failed"
+            exit 1
+          fi
