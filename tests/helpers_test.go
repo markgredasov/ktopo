@@ -155,7 +155,7 @@ func keyValues(p *fakeProducer) []string {
 
 // runApp собирает приложение с фейковыми клиентами и запускает его до
 // исчерпания сообщений. Возвращает текст логов и ошибку Run.
-func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer) (string, error) {
+func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer, opts ...ktopo.Option) (string, error) {
 	t.Helper()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -170,7 +170,7 @@ func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer
 		ktopo.WithErrorHandler(ktopo.Skip()),
 	}
 
-	app, err := ktopo.New(topo, base...)
+	app, err := ktopo.New(topo, append(base, opts...)...)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
