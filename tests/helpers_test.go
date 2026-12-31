@@ -178,3 +178,22 @@ func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer
 	err = app.Run(ctx)
 	return logs.String(), err
 }
+
+func flakyMap(fallTimes int, calls *int) func(k, v string) (string, string) {
+	return func(k, v string) (string, string) {
+		*calls++
+		if *calls <= fallTimes {
+			panic("transient")
+		}
+		return k, v
+	}
+}
+
+func headerValue(headers []kafka.Header, key string) (string, bool) {
+	for _, h := range headers {
+		if h.Key == key {
+			return string(h.Value), true
+		}
+	}
+	return "", false
+}

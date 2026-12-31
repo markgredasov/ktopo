@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"strings"
 	"testing"
 	"time"
 
@@ -114,4 +115,121 @@ func TestBackoff(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestRetry_SucceedsAfterTransientFailures(t *testing.T) {
+	str := serde.String()
+	calls := 0
+	topo := ktopo.NewTopology()
+	ktopo.From(topo, str, str, "in").
+		Map(flakyMap(2, &calls)).
+		To("out", str, str)
+
+	p := &fakeProducer{}
+	c := &fakeConsumer{batches: [][]kafka.Record{{rec("in", 0, 0, "key", "val")}}}
+	logs, err := runApp(t, topo, c, p, ktopo.WithErrorHandler(ktopo.Retry(5, ktopo.BackoffConstant(0), ktopo.FailFast())))
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+
+	assert.Equal(t, values(p.produced), []string{"val"})
+	if calls != 3 {
+		t.Errorf("operator called %d times, want 3", calls)
+	}
+
+	for _, s := range []string{"attempt=1", "attempt=2", "action=retry"} {
+		if !strings.Contains(logs, s) {
+			t.Errorf("logs do not contain %q:\n%s", s, logs)
+		}
+	}
+
+	if got := c.committed()[kafka.TopicPartition{Topic: "in", Partition: 0}]; got != 1 {
+		t.Errorf("commited offset = %d, want 1", got)
+	}
+}
+
+func TestRetry_ShutdownDuringBackoffIsGraceful(t *testing.T) {
+	str := serde.String()
+	calls := 0
+	topo := ktopo.NewTopology()
+
+	ktopo.From(topo, str, str, "in").
+		Map(flakyMap(3, &calls)).
+		To("out", str, str)
+
+	c := &fakeConsumer{batches: [][]kafka.Record{{rec("in", 0, 0, "key", "val")}}}
+	p := &fakeProducer{}
+
+	handler := ktopo.ErrorHandlerFunc(func(ctx context.Context, fr ktopo.FailedRecord) ktopo.Decision {
+		c.cancel()
+		return ktopo.DecisionRetry(1 * time.Hour)
+	})
+
+	_, err := runApp(t, topo, c, p, ktopo.WithErrorHandler(handler))
+	if err != nil {
+		t.Fatalf("run: %v, want nil", err)
+	}
+
+	if len(c.commits) != 0 {
+		t.Errorf("commits = %d, want none", len(c.commits))
+	}
+}
+
+func TestDLQ_KeepsPayloadAndDescribesFailure(t *testing.T) {
+	str := serde.String()
+	ord := serde.JSON[order]()
+	topo := ktopo.NewTopology()
+
+	ktopo.From(topo, str, ord, "in").
+		To("out", str, ord)
+
+	bad := rec("in", 0, 0, "key-1", "{invalid json")
+	bad.Headers = []kafka.Header{{Key: "key", Value: []byte("val")}}
+
+	c := &fakeConsumer{batches: [][]kafka.Record{{bad, rec("in", 0, 1, "key-2", `{"id":2}`)}}}
+	p := &fakeProducer{}
+
+	if _, err := runApp(t, topo, c, p, ktopo.WithErrorHandler(ktopo.DLQ("dlq"))); err != nil {
+		t.Fatalf("run: %v", err)
+	}
+
+	byTopic := producedByTopic(p)
+
+	assert.Equal(t, byTopic["out"], []string{`{"id":2}`})
+	assert.Equal(t, byTopic["dlq"], []string{"{invalid json"})
+
+	var dead kafka.ProducerRecord
+	for _, r := range p.produced {
+		if r.Topic == "dlq" {
+			dead = r
+		}
+	}
+	if string(dead.Key) != "key-1" {
+		t.Errorf("dlq key = %q, want key-1", dead.Key)
+	}
+	if !dead.Timestamp.Equal(testTime) {
+		t.Errorf("dlq timestamp = %v, want %v", dead.Timestamp, testTime)
+	}
+
+	if got, _ := headerValue(dead.Headers, "key"); got != "val" {
+		t.Errorf("source header key is missed: %q", got)
+	}
+
+	wantHeaders := map[string]string{
+		ktopo.HeaderDLQAttempts:        "1",
+		ktopo.HeaderDLQOperator:        "source-1",
+		ktopo.HeaderDLQSourceOffset:    "0",
+		ktopo.HeaderDLQSourcePartition: "0",
+		ktopo.HeaderDLQSourceTopic:     "in",
+	}
+
+	for k, want := range wantHeaders {
+		if got, ok := headerValue(dead.Headers, k); !ok || got != want {
+			t.Fatalf("header %s = %q (found = %v), want %q", k, got, ok, want)
+		}
+	}
+
+	if got := c.committed()[kafka.TopicPartition{Topic: "in", Partition: 0}]; got != 2 {
+		t.Errorf("commited offset = %d, want 2", got)
+	}
 }
