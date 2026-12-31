@@ -86,3 +86,32 @@ func TestFailFast_DefaultStrategy(t *testing.T) {
 		t.Errorf("commits = %v, want none", c.commits)
 	}
 }
+
+func TestBackoff(t *testing.T) {
+	t.Run("constant", func(t *testing.T) {
+		b := ktopo.BackoffConstant(250 * time.Millisecond)
+		for _, attempt := range []int{1, 2, 5, 10} {
+			if got := b(attempt); got != 250*time.Millisecond {
+				t.Errorf("attempt %d: %v, want 250ms", attempt, got)
+			}
+		}
+	})
+
+	t.Run("exponential", func(t *testing.T) {
+		b := ktopo.BackoffExponential(100*time.Millisecond, 1*time.Second)
+		want := map[int]time.Duration{
+			1:   100 * time.Millisecond,
+			2:   200 * time.Millisecond,
+			3:   400 * time.Millisecond,
+			4:   800 * time.Millisecond,
+			5:   1 * time.Second,
+			100: 1 * time.Second,
+		}
+
+		for attempt, w := range want {
+			if got := b(attempt); got != w {
+				t.Errorf("attempt %d: %v, want %v", attempt, got, want)
+			}
+		}
+	})
+}
