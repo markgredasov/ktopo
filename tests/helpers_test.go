@@ -163,11 +163,14 @@ func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer
 	c.cancel = cancel
 
 	var logs bytes.Buffer
-	app, err := ktopo.New(topo,
+	base := []ktopo.Option{
 		ktopo.WithKafkaClients(c, p),
 		ktopo.WithLogger(slog.New(slog.NewTextHandler(&logs, nil))),
 		ktopo.WithShutdownTimeout(time.Second),
-	)
+		ktopo.WithErrorHandler(ktopo.Skip()),
+	}
+
+	app, err := ktopo.New(topo, base...)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
