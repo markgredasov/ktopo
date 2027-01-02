@@ -9,16 +9,21 @@ import (
 )
 
 type settings struct {
-	cfg      Config
-	logger   *slog.Logger
-	consumer kafka.Consumer
-	producer kafka.Producer
+	cfg         Config
+	logger      *slog.Logger
+	consumer    kafka.Consumer
+	producer    kafka.Producer
+	failLevel   slog.Level
+	failContent bool
+	errHandler  ErrorHandler
 }
 
 func defaultSettings() settings {
 	return settings{
-		cfg:    DefaultConfig(),
-		logger: slog.New(slog.NewJSONHandler(os.Stderr, nil)),
+		cfg:         DefaultConfig(),
+		logger:      slog.New(slog.NewJSONHandler(os.Stderr, nil)),
+		failLevel:   slog.LevelError,
+		failContent: false,
 	}
 }
 
@@ -56,3 +61,16 @@ func WithKafkaClients(c kafka.Consumer, p kafka.Producer) Option {
 
 // WithLogger задает логгер (по умолчанию - JSON в stderr)
 func WithLogger(log *slog.Logger) Option { return func(s *settings) { s.logger = log } }
+
+// WithErrorHandler задает стратегию обработки сбойных сообщений. По умолчанию - FailFast.
+// Ошибки сериализации/десериализации обрабатываются по той же стратегии.
+func WithErrorHandler(h ErrorHandler) Option { return func(s *settings) { s.errHandler = h } }
+
+// WithFailLevel задает уровень логирования записей о сбое обработки сообщения
+func WithFailLevel(level slog.Level) Option { return func(s *settings) { s.failLevel = level } }
+
+// WithLogFailedContent устанавливает значение failContent. Если failContent = true,
+// в лог попадают ключ и значение сбойного сообщения. По умолчанию failContent = false.
+func WithLogFailedContent(failContent bool) Option {
+	return func(s *settings) { s.failContent = failContent }
+}

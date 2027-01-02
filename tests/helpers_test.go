@@ -155,7 +155,7 @@ func keyValues(p *fakeProducer) []string {
 
 // runApp собирает приложение с фейковыми клиентами и запускает его до
 // исчерпания сообщений. Возвращает текст логов и ошибку Run.
-func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer) (string, error) {
+func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer, opts ...ktopo.Option) (string, error) {
 	t.Helper()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -163,15 +163,37 @@ func runApp(t *testing.T, topo *ktopo.Topology, c *fakeConsumer, p *fakeProducer
 	c.cancel = cancel
 
 	var logs bytes.Buffer
-	app, err := ktopo.New(topo,
+	base := []ktopo.Option{
 		ktopo.WithKafkaClients(c, p),
 		ktopo.WithLogger(slog.New(slog.NewTextHandler(&logs, nil))),
 		ktopo.WithShutdownTimeout(time.Second),
-	)
+		ktopo.WithErrorHandler(ktopo.Skip()),
+	}
+
+	app, err := ktopo.New(topo, append(base, opts...)...)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
 
 	err = app.Run(ctx)
 	return logs.String(), err
+}
+
+func flakyMap(fallTimes int, calls *int) func(k, v string) (string, string) {
+	return func(k, v string) (string, string) {
+		*calls++
+		if *calls <= fallTimes {
+			panic("transient")
+		}
+		return k, v
+	}
+}
+
+func headerValue(headers []kafka.Header, key string) (string, bool) {
+	for _, h := range headers {
+		if h.Key == key {
+			return string(h.Value), true
+		}
+	}
+	return "", false
 }
